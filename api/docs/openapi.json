@@ -1,0 +1,6012 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "Auth_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 5 attempts per minute from this IP"
+          }
+        },
+        "summary": "Sign in; returns an access token and sets the refresh cookie",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "Auth_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apex_rt": []
+          }
+        ],
+        "summary": "Rotate the refresh cookie and get a new access token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "Auth_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apex_rt": []
+          }
+        ],
+        "summary": "End the current session and clear the refresh cookie",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "Auth_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Current user with effective permissions",
+        "tags": [
+          "Auth"
+        ]
+      },
+      "patch": {
+        "operationId": "Auth_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update own profile",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me/password": {
+      "patch": {
+        "operationId": "Auth_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change own password (signs out other devices)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "Users_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "roleId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission users:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List users (paginated, searchable by name or email)",
+        "tags": [
+          "Admin · Users"
+        ]
+      },
+      "post": {
+        "operationId": "Users_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission users:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "get": {
+        "operationId": "Users_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission users:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Users"
+        ]
+      },
+      "patch": {
+        "operationId": "Users_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission users:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a user; sending `password` resets it and signs the user out",
+        "tags": [
+          "Admin · Users"
+        ]
+      },
+      "delete": {
+        "operationId": "Users_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission users:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/unlock": {
+      "post": {
+        "operationId": "Users_unlock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission users:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Clear a temporary lock caused by failed sign-ins",
+        "tags": [
+          "Admin · Users"
+        ]
+      }
+    },
+    "/api/v1/admin/permissions": {
+      "get": {
+        "operationId": "Roles_catalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission roles:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Permission catalogue: every module and the actions it supports",
+        "tags": [
+          "Admin · Roles & Permissions"
+        ]
+      }
+    },
+    "/api/v1/admin/roles": {
+      "get": {
+        "operationId": "Roles_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission roles:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Roles & Permissions"
+        ]
+      },
+      "post": {
+        "operationId": "Roles_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission roles:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Roles & Permissions"
+        ]
+      }
+    },
+    "/api/v1/admin/roles/options": {
+      "get": {
+        "operationId": "Roles_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission users:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "All roles (id, name) for user-form pickers",
+        "tags": [
+          "Admin · Roles & Permissions"
+        ]
+      }
+    },
+    "/api/v1/admin/roles/{id}": {
+      "get": {
+        "operationId": "Roles_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission roles:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Roles & Permissions"
+        ]
+      },
+      "patch": {
+        "operationId": "Roles_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission roles:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a role; `permissions` replaces the full grant list",
+        "tags": [
+          "Admin · Roles & Permissions"
+        ]
+      },
+      "delete": {
+        "operationId": "Roles_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission roles:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Roles & Permissions"
+        ]
+      }
+    },
+    "/api/v1/admin/media": {
+      "get": {
+        "operationId": "Media_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "description": "Filter by kind",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "svg"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission media:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Media"
+        ]
+      },
+      "post": {
+        "operationId": "Media_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadMediaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission media:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload an image (re-encoded, EXIF stripped, max 2560px)",
+        "tags": [
+          "Admin · Media"
+        ]
+      }
+    },
+    "/api/v1/admin/media/{id}": {
+      "get": {
+        "operationId": "Media_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission media:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Media"
+        ]
+      },
+      "patch": {
+        "operationId": "Media_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMediaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission media:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Media"
+        ]
+      },
+      "delete": {
+        "operationId": "Media_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission media:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Media"
+        ]
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "Settings_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission settings:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Brand, logo, colours and default SEO",
+        "tags": [
+          "Admin · Site Settings"
+        ]
+      },
+      "patch": {
+        "operationId": "Settings_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSiteSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission settings:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Site Settings"
+        ]
+      }
+    },
+    "/api/v1/admin/contact-info": {
+      "get": {
+        "operationId": "ContactInfo_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission contact_info:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Phones, e-mail, Telegram, Viber, Messenger (\"Start Project\") and social links",
+        "tags": [
+          "Admin · Contact Info"
+        ]
+      },
+      "patch": {
+        "operationId": "ContactInfo_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContactInfoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission contact_info:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Contact Info"
+        ]
+      }
+    },
+    "/api/v1/admin/pages": {
+      "get": {
+        "operationId": "Pages_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission pages:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "All marketing pages with SEO fields",
+        "tags": [
+          "Admin · Pages & SEO"
+        ]
+      }
+    },
+    "/api/v1/admin/pages/{key}": {
+      "get": {
+        "operationId": "Pages_findOne",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "home",
+                "about",
+                "services",
+                "approach",
+                "projects",
+                "blog",
+                "contact"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission pages:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A page with all its content sections",
+        "tags": [
+          "Admin · Pages & SEO"
+        ]
+      },
+      "patch": {
+        "operationId": "Pages_update",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "home",
+                "about",
+                "services",
+                "approach",
+                "projects",
+                "blog",
+                "contact"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission pages:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update navigation label and SEO metadata",
+        "tags": [
+          "Admin · Pages & SEO"
+        ]
+      }
+    },
+    "/api/v1/admin/pages/{key}/sections/{sectionKey}": {
+      "patch": {
+        "operationId": "Pages_updateSection",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "home",
+                "about",
+                "services",
+                "approach",
+                "projects",
+                "blog",
+                "contact"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "hero",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission pages:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update one content section (hero, story, CTA...)",
+        "tags": [
+          "Admin · Pages & SEO"
+        ]
+      }
+    },
+    "/api/v1/admin/services": {
+      "get": {
+        "operationId": "Services_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission services:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Services"
+        ]
+      },
+      "post": {
+        "operationId": "Services_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission services:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Services"
+        ]
+      }
+    },
+    "/api/v1/admin/services/options": {
+      "get": {
+        "operationId": "Services_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lightweight list for pickers",
+        "tags": [
+          "Admin · Services"
+        ]
+      }
+    },
+    "/api/v1/admin/services/{id}": {
+      "get": {
+        "operationId": "Services_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission services:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Services"
+        ]
+      },
+      "patch": {
+        "operationId": "Services_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission services:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Services"
+        ]
+      },
+      "delete": {
+        "operationId": "Services_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission services:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Services"
+        ]
+      }
+    },
+    "/api/v1/admin/services/reorder": {
+      "patch": {
+        "operationId": "Services_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission services:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · Services"
+        ]
+      }
+    },
+    "/api/v1/admin/approach-steps": {
+      "get": {
+        "operationId": "Approach_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission approach:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Approach Steps"
+        ]
+      },
+      "post": {
+        "operationId": "Approach_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApproachStepDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission approach:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Approach Steps"
+        ]
+      }
+    },
+    "/api/v1/admin/approach-steps/{id}": {
+      "get": {
+        "operationId": "Approach_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission approach:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Approach Steps"
+        ]
+      },
+      "patch": {
+        "operationId": "Approach_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateApproachStepDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission approach:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Approach Steps"
+        ]
+      },
+      "delete": {
+        "operationId": "Approach_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission approach:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Approach Steps"
+        ]
+      }
+    },
+    "/api/v1/admin/approach-steps/reorder": {
+      "patch": {
+        "operationId": "Approach_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission approach:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · Approach Steps"
+        ]
+      }
+    },
+    "/api/v1/admin/projects": {
+      "get": {
+        "operationId": "Projects_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "serviceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "clientId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Projects"
+        ]
+      },
+      "post": {
+        "operationId": "Projects_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Projects"
+        ]
+      }
+    },
+    "/api/v1/admin/projects/{id}": {
+      "get": {
+        "operationId": "Projects_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Projects"
+        ]
+      },
+      "patch": {
+        "operationId": "Projects_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "Projects_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Projects"
+        ]
+      }
+    },
+    "/api/v1/admin/projects/reorder": {
+      "patch": {
+        "operationId": "Projects_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · Projects"
+        ]
+      }
+    },
+    "/api/v1/admin/clients": {
+      "get": {
+        "operationId": "Clients_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission clients:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Clients"
+        ]
+      },
+      "post": {
+        "operationId": "Clients_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission clients:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Clients"
+        ]
+      }
+    },
+    "/api/v1/admin/clients/options": {
+      "get": {
+        "operationId": "Clients_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission projects:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lightweight list for pickers",
+        "tags": [
+          "Admin · Clients"
+        ]
+      }
+    },
+    "/api/v1/admin/clients/{id}": {
+      "get": {
+        "operationId": "Clients_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission clients:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Clients"
+        ]
+      },
+      "patch": {
+        "operationId": "Clients_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission clients:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Clients"
+        ]
+      },
+      "delete": {
+        "operationId": "Clients_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission clients:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Clients"
+        ]
+      }
+    },
+    "/api/v1/admin/clients/reorder": {
+      "patch": {
+        "operationId": "Clients_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission clients:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · Clients"
+        ]
+      }
+    },
+    "/api/v1/admin/team": {
+      "get": {
+        "operationId": "Team_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission team:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Team"
+        ]
+      },
+      "post": {
+        "operationId": "Team_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTeamMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission team:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Team"
+        ]
+      }
+    },
+    "/api/v1/admin/team/{id}": {
+      "get": {
+        "operationId": "Team_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission team:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Team"
+        ]
+      },
+      "patch": {
+        "operationId": "Team_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTeamMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission team:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Team"
+        ]
+      },
+      "delete": {
+        "operationId": "Team_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission team:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Team"
+        ]
+      }
+    },
+    "/api/v1/admin/team/reorder": {
+      "patch": {
+        "operationId": "Team_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission team:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · Team"
+        ]
+      }
+    },
+    "/api/v1/admin/testimonials": {
+      "get": {
+        "operationId": "Testimonials_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission testimonials:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Testimonials"
+        ]
+      },
+      "post": {
+        "operationId": "Testimonials_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTestimonialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission testimonials:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Testimonials"
+        ]
+      }
+    },
+    "/api/v1/admin/testimonials/{id}": {
+      "get": {
+        "operationId": "Testimonials_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission testimonials:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Testimonials"
+        ]
+      },
+      "patch": {
+        "operationId": "Testimonials_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTestimonialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission testimonials:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Testimonials"
+        ]
+      },
+      "delete": {
+        "operationId": "Testimonials_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission testimonials:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Testimonials"
+        ]
+      }
+    },
+    "/api/v1/admin/testimonials/reorder": {
+      "patch": {
+        "operationId": "Testimonials_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission testimonials:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · Testimonials"
+        ]
+      }
+    },
+    "/api/v1/admin/stats": {
+      "get": {
+        "operationId": "Stats_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission stats:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Stats"
+        ]
+      },
+      "post": {
+        "operationId": "Stats_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission stats:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Stats"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/{id}": {
+      "get": {
+        "operationId": "Stats_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission stats:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Stats"
+        ]
+      },
+      "patch": {
+        "operationId": "Stats_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission stats:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Stats"
+        ]
+      },
+      "delete": {
+        "operationId": "Stats_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission stats:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Stats"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/reorder": {
+      "patch": {
+        "operationId": "Stats_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission stats:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · Stats"
+        ]
+      }
+    },
+    "/api/v1/admin/faqs": {
+      "get": {
+        "operationId": "Faqs_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "order"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "required": false,
+            "in": "query",
+            "description": "Filter by published state",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission faqs:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · FAQs"
+        ]
+      },
+      "post": {
+        "operationId": "Faqs_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFaqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission faqs:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · FAQs"
+        ]
+      }
+    },
+    "/api/v1/admin/faqs/{id}": {
+      "get": {
+        "operationId": "Faqs_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission faqs:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · FAQs"
+        ]
+      },
+      "patch": {
+        "operationId": "Faqs_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFaqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission faqs:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · FAQs"
+        ]
+      },
+      "delete": {
+        "operationId": "Faqs_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission faqs:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · FAQs"
+        ]
+      }
+    },
+    "/api/v1/admin/faqs/reorder": {
+      "patch": {
+        "operationId": "Faqs_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission faqs:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save display order",
+        "tags": [
+          "Admin · FAQs"
+        ]
+      }
+    },
+    "/api/v1/admin/blog-posts": {
+      "get": {
+        "operationId": "Blog_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PUBLISHED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission blog:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Blog"
+        ]
+      },
+      "post": {
+        "operationId": "Blog_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBlogPostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission blog:create"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Blog"
+        ]
+      }
+    },
+    "/api/v1/admin/blog-posts/{id}": {
+      "get": {
+        "operationId": "Blog_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission blog:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Blog"
+        ]
+      },
+      "patch": {
+        "operationId": "Blog_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBlogPostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission blog:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Blog"
+        ]
+      },
+      "delete": {
+        "operationId": "Blog_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission blog:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Blog"
+        ]
+      }
+    },
+    "/api/v1/admin/messages": {
+      "get": {
+        "operationId": "Messages_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "READ",
+                "ARCHIVED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission messages:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/messages/counts": {
+      "get": {
+        "operationId": "Messages_counts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission messages:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Number of messages per status (for the inbox badge)",
+        "tags": [
+          "Admin · Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/messages/{id}": {
+      "get": {
+        "operationId": "Messages_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission messages:view"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a message (marks NEW messages as READ)",
+        "tags": [
+          "Admin · Messages"
+        ]
+      },
+      "patch": {
+        "operationId": "Messages_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMessageStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission messages:update"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Messages"
+        ]
+      },
+      "delete": {
+        "operationId": "Messages_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "description": "Requires permission messages:delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin · Messages"
+        ]
+      }
+    },
+    "/api/v1/public/contact": {
+      "post": {
+        "operationId": "Contact_submit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactSubmissionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": {
+                      "received": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 5 submissions per 10 minutes from this IP"
+          }
+        },
+        "summary": "Submit the website contact form (Turnstile-protected)",
+        "tags": [
+          "Public"
+        ]
+      },
+      "get": {
+        "operationId": "Public_contact",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/site": {
+      "get": {
+        "operationId": "Public_site",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Brand, logo, contact details, navigation and service menu",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/home": {
+      "get": {
+        "operationId": "Public_home",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Everything the home page renders",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/about": {
+      "get": {
+        "operationId": "Public_about",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "About page with team, stats and clients",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/approach": {
+      "get": {
+        "operationId": "Public_approach",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/services": {
+      "get": {
+        "operationId": "Public_services",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/services/{slug}": {
+      "get": {
+        "operationId": "Public_service",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "web-development",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/projects": {
+      "get": {
+        "operationId": "Public_projects",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          },
+          {
+            "name": "service",
+            "required": false,
+            "in": "query",
+            "description": "Filter by service slug",
+            "schema": {
+              "maxLength": 120,
+              "pattern": "^[a-z0-9-]+$",
+              "example": "web-development",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Projects (optionally filtered by service), filter list and clients",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/blog": {
+      "get": {
+        "operationId": "Public_blog",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 24,
+              "default": 9,
+              "type": "number"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "example": "seo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/blog/{slug}": {
+      "get": {
+        "operationId": "Public_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "why-your-business-needs-a-fast-website",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/pages/{key}": {
+      "get": {
+        "operationId": "Public_page",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "about",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Language of localised fields",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "my"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Any page: SEO + visible sections keyed by section key",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/sitemap": {
+      "get": {
+        "operationId": "Public_sitemap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Slugs and last-modified dates for sitemap.xml",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "operationId": "Dashboard_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Counts and recent inquiries (null where the user lacks view permission)",
+        "tags": [
+          "Admin · Dashboard"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "Health_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Apex Digital API",
+    "description": "Content API for the Apex Digital website and admin panel.\n\n* **Public** endpoints (`/public/*`) feed the marketing site. Pass `?locale=en|my`; localised fields come back as plain strings.\n* **Admin** endpoints (`/admin/*`) require a Bearer access token and the matching `module:action` permission. Localised fields are `{ en, my }` objects.\n* **Auth**: `POST /auth/login` returns a 15-minute access token and sets an httpOnly refresh cookie; call `POST /auth/refresh` to rotate it.\n\nResponses are wrapped as `{ data }`, lists as `{ data, meta }`. Errors are `{ statusCode, error, message, path, timestamp }`.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "{{baseUrl}}"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      },
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "apex_rt"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 191,
+            "format": "email",
+            "example": "admin@example.com"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "example": "your-password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "AuthUserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "number"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "isSuperAdmin": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "example": [
+              "services:view",
+              "services:create"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "roleId",
+          "roleName",
+          "isSuperAdmin",
+          "permissions"
+        ]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "number",
+            "example": 900,
+            "description": "Access token lifetime in seconds"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUserResponse"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "user"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Bob Admin"
+          }
+        }
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Password must be at least 10 characters and include upper-case, lower-case letters and a number"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Alice Content"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 191,
+            "format": "email",
+            "example": "alice@apex-digital.local"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Password must be at least 10 characters and include upper-case, lower-case letters and a number",
+            "example": "Welcome!2026"
+          },
+          "roleId": {
+            "type": "number",
+            "minimum": 1,
+            "example": 2
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password",
+          "roleId"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Alice Content"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 191,
+            "format": "email",
+            "example": "alice@apex-digital.local"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Password must be at least 10 characters and include upper-case, lower-case letters and a number",
+            "example": "Welcome!2026"
+          },
+          "roleId": {
+            "type": "number",
+            "minimum": 1,
+            "example": 2
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "PermissionGrantDto": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "string",
+            "enum": [
+              "settings",
+              "contact_info",
+              "pages",
+              "services",
+              "approach",
+              "projects",
+              "clients",
+              "team",
+              "testimonials",
+              "stats",
+              "faqs",
+              "blog",
+              "media",
+              "messages",
+              "users",
+              "roles"
+            ],
+            "example": "services"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "view",
+              "create",
+              "update",
+              "delete"
+            ],
+            "example": "update"
+          }
+        },
+        "required": [
+          "module",
+          "action"
+        ]
+      },
+      "CreateRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Content Creator"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Creates and edits website content"
+          },
+          "permissions": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionGrantDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "permissions"
+        ]
+      },
+      "UpdateRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Content Creator"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Creates and edits website content"
+          },
+          "permissions": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionGrantDto"
+            }
+          }
+        }
+      },
+      "UploadMediaDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "JPEG, PNG, WebP, AVIF, GIF or SVG"
+          },
+          "altEn": {
+            "type": "string",
+            "description": "English alt text"
+          },
+          "altMy": {
+            "type": "string",
+            "description": "Burmese alt text"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "OptionalLocalizedTextDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "default": "",
+            "maxLength": 1000
+          },
+          "my": {
+            "type": "string",
+            "default": "",
+            "maxLength": 1000
+          }
+        }
+      },
+      "UpdateMediaDto": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "description": "Alt text for accessibility and SEO",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+              }
+            ]
+          }
+        }
+      },
+      "LocalizedTextDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Web Development"
+          },
+          "my": {
+            "type": "string",
+            "default": "",
+            "maxLength": 1000,
+            "example": "ဝဘ်ဆိုက် ဖန်တီးခြင်း"
+          }
+        },
+        "required": [
+          "en"
+        ]
+      },
+      "OptionalLocalizedLongTextDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100000
+          },
+          "my": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100000
+          }
+        }
+      },
+      "UpdateSiteSettingsDto": {
+        "type": "object",
+        "properties": {
+          "siteName": {
+            "description": "Brand name shown in the header and titles, e.g. \"Apex Digital\"",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "legalName": {
+            "type": "string",
+            "example": "Apex Digital Solution",
+            "nullable": true
+          },
+          "tagline": {
+            "description": "Short brand line, e.g. the hero headline",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "logoId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Header logo"
+          },
+          "footerLogoId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Logo used on dark backgrounds (footer)"
+          },
+          "faviconId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Square icon used as favicon / app icon"
+          },
+          "ogImageId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Default social share image (1200×630)"
+          },
+          "primaryColor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "example": "#0066CC"
+          },
+          "defaultSeoTitle": {
+            "description": "Fallback <title> for pages without their own",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "defaultSeoDescription": {
+            "description": "Fallback meta description (~155 characters)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "seoKeywords": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "footerText": {
+            "$ref": "#/components/schemas/OptionalLocalizedLongTextDto"
+          },
+          "copyrightText": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "googleSiteVerification": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "pattern": "^[\\w-]+$",
+            "description": "Google Search Console verification token"
+          }
+        }
+      },
+      "UpdateContactInfoDto": {
+        "type": "object",
+        "properties": {
+          "phones": {
+            "maxItems": 5,
+            "example": [
+              "+95 9 123 456 789"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 191,
+            "format": "email",
+            "example": "hello@apex-digital.com"
+          },
+          "address": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "businessHours": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "telegramUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://t.me/apexdigital"
+          },
+          "viberNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "+959123456789"
+          },
+          "messengerUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://m.me/61583187725001"
+          },
+          "facebookUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://www.facebook.com/profile.php?id=61583187725001"
+          },
+          "linkedinUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://www.linkedin.com/company/apex-digital"
+          },
+          "instagramUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://example.com"
+          },
+          "youtubeUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://example.com"
+          },
+          "tiktokUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://example.com"
+          },
+          "mapEmbedUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000,
+            "format": "uri",
+            "description": "Google Maps embed URL (https://www.google.com/maps/embed?...)"
+          },
+          "latitude": {
+            "type": "string",
+            "nullable": true,
+            "example": 16.8409
+          },
+          "longitude": {
+            "type": "string",
+            "nullable": true,
+            "example": 96.1735
+          }
+        }
+      },
+      "UpdatePageDto": {
+        "type": "object",
+        "properties": {
+          "navLabel": {
+            "description": "Navigation label",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "seoTitle": {
+            "description": "<title> (~60 characters)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "seoDescription": {
+            "description": "Meta description (~155 characters)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "ogImageId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Social share image for this page"
+          },
+          "showInNav": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        }
+      },
+      "SectionItemDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "description": {
+            "$ref": "#/components/schemas/OptionalLocalizedLongTextDto"
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "code-2",
+            "description": "lucide icon name"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true,
+            "example": "120+"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "example": "/contact"
+          }
+        }
+      },
+      "UpdateSectionDto": {
+        "type": "object",
+        "properties": {
+          "eyebrow": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "title": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "subtitle": {
+            "$ref": "#/components/schemas/OptionalLocalizedLongTextDto"
+          },
+          "body": {
+            "description": "Markdown",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptionalLocalizedLongTextDto"
+              }
+            ]
+          },
+          "ctaLabel": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "ctaUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/contact"
+          },
+          "secondaryCtaLabel": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "secondaryCtaUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/contact"
+          },
+          "items": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionItemDto"
+            }
+          },
+          "imageId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Media library id"
+          },
+          "isVisible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalizedLongTextDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "maxLength": 100000
+          },
+          "my": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100000
+          }
+        },
+        "required": [
+          "en"
+        ]
+      },
+      "CreateServiceDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "web-development",
+            "description": "Generated from the English title when omitted"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "summary": {
+            "description": "One or two sentences for cards",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "Markdown body of the service page",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "code-2",
+            "description": "lucide icon name"
+          },
+          "imageId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Media library id"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto"
+            }
+          },
+          "seoTitle": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "seoDescription": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "default": true
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "title",
+          "summary",
+          "description"
+        ]
+      },
+      "ReorderDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 500,
+            "description": "Record ids in their new display order",
+            "example": [
+              3,
+              1,
+              2
+            ],
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 1
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "UpdateServiceDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "web-development",
+            "description": "Generated from the English title when omitted"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "summary": {
+            "description": "One or two sentences for cards",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "Markdown body of the service page",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "code-2",
+            "description": "lucide icon name"
+          },
+          "imageId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Media library id"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto"
+            }
+          },
+          "seoTitle": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "seoDescription": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "default": true
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateApproachStepDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "description": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "deliverables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto"
+            }
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "code-2",
+            "description": "lucide icon name"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "UpdateApproachStepDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "description": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "deliverables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto"
+            }
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "code-2",
+            "description": "lucide icon name"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateProjectDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "web-development",
+            "description": "Generated from the English title when omitted"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto"
+            }
+          },
+          "techStack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Cover image (16:10 recommended)"
+          },
+          "serviceId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Service (used as the project category)"
+          },
+          "clientId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Client"
+          },
+          "liveUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://example.com"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1990,
+            "maximum": 2100,
+            "example": 2026
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "default": false
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "title",
+          "summary"
+        ]
+      },
+      "UpdateProjectDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "web-development",
+            "description": "Generated from the English title when omitted"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto"
+            }
+          },
+          "techStack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Cover image (16:10 recommended)"
+          },
+          "serviceId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Service (used as the project category)"
+          },
+          "clientId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Client"
+          },
+          "liveUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://example.com"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1990,
+            "maximum": 2100,
+            "example": 2026
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "default": false
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateClientDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Golden Lotus Trading"
+          },
+          "logoId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Client logo (SVG or transparent PNG recommended)"
+          },
+          "websiteUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://example.com"
+          },
+          "industry": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateClientDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Golden Lotus Trading"
+          },
+          "logoId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Client logo (SVG or transparent PNG recommended)"
+          },
+          "websiteUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://example.com"
+          },
+          "industry": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "position": {
+            "description": "Job title",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "bio": {
+            "$ref": "#/components/schemas/OptionalLocalizedLongTextDto"
+          },
+          "photoId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Portrait (square, at least 600px)"
+          },
+          "linkedinUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://www.linkedin.com/in/someone"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 191,
+            "format": "email"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "position"
+        ]
+      },
+      "UpdateTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "position": {
+            "description": "Job title",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "bio": {
+            "$ref": "#/components/schemas/OptionalLocalizedLongTextDto"
+          },
+          "photoId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Portrait (square, at least 600px)"
+          },
+          "linkedinUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://www.linkedin.com/in/someone"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 191,
+            "format": "email"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateTestimonialDto": {
+        "type": "object",
+        "properties": {
+          "quote": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "authorName": {
+            "type": "string",
+            "example": "Daw Hnin Wai"
+          },
+          "authorRole": {
+            "description": "e.g. \"Managing Director\"",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "company": {
+            "type": "string",
+            "nullable": true,
+            "example": "Golden Lotus Trading"
+          },
+          "avatarId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Author photo or company logo"
+          },
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 5
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "quote",
+          "authorName",
+          "authorRole"
+        ]
+      },
+      "UpdateTestimonialDto": {
+        "type": "object",
+        "properties": {
+          "quote": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "authorName": {
+            "type": "string",
+            "example": "Daw Hnin Wai"
+          },
+          "authorRole": {
+            "description": "e.g. \"Managing Director\"",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "company": {
+            "type": "string",
+            "nullable": true,
+            "example": "Golden Lotus Trading"
+          },
+          "avatarId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Author photo or company logo"
+          },
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 5
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateStatDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000,
+            "example": 120,
+            "description": "Number the counter animates to"
+          },
+          "prefix": {
+            "type": "string",
+            "nullable": true,
+            "example": ""
+          },
+          "suffix": {
+            "type": "string",
+            "nullable": true,
+            "example": "+"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "UpdateStatDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000,
+            "example": 120,
+            "description": "Number the counter animates to"
+          },
+          "prefix": {
+            "type": "string",
+            "nullable": true,
+            "example": ""
+          },
+          "suffix": {
+            "type": "string",
+            "nullable": true,
+            "example": "+"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateFaqDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ]
+      },
+      "UpdateFaqDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/LocalizedLongTextDto"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreateBlogPostDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "web-development",
+            "description": "Generated from the English title when omitted"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "excerpt": {
+            "description": "Card / meta summary",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "content": {
+            "description": "Markdown article body",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "coverId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Cover image (1200×630 recommended)"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ],
+            "type": "string",
+            "default": "DRAFT"
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "Defaults to now when first published",
+            "example": "2026-11-17T09:00:00.000Z"
+          },
+          "seoTitle": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "seoDescription": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          }
+        },
+        "required": [
+          "title",
+          "excerpt",
+          "content"
+        ]
+      },
+      "UpdateBlogPostDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "web-development",
+            "description": "Generated from the English title when omitted"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "excerpt": {
+            "description": "Card / meta summary",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "content": {
+            "description": "Markdown article body",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedLongTextDto"
+              }
+            ]
+          },
+          "coverId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Cover image (1200×630 recommended)"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ],
+            "type": "string",
+            "default": "DRAFT"
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "Defaults to now when first published",
+            "example": "2026-11-17T09:00:00.000Z"
+          },
+          "seoTitle": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "seoDescription": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          }
+        }
+      },
+      "UpdateMessageStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "NEW",
+              "READ",
+              "ARCHIVED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ContactSubmissionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Ko Aung"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 191,
+            "format": "email",
+            "example": "aung@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{6,20}$",
+            "example": "+95 9 123 456 789"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 160,
+            "example": "Golden Lotus Trading"
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Web Development",
+            "description": "Service the visitor is interested in"
+          },
+          "budget": {
+            "type": "string",
+            "maxLength": 60,
+            "example": "$5k – $10k"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000,
+            "example": "We need a new company website with a booking system."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "my"
+            ],
+            "type": "string",
+            "default": "en"
+          },
+          "turnstileToken": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "Cloudflare Turnstile response token from the widget"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Honeypot — must stay empty. Bots that fill it are silently dropped."
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "message",
+          "turnstileToken"
+        ]
+      }
+    }
+  }
+}

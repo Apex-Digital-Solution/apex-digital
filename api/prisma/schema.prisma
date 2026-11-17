@@ -1,0 +1,414 @@
+// Apex Digital CMS schema.
+//
+// Localised text fields are stored as JSON objects shaped `{ "en": string, "my": string }`
+// (see src/common/i18n). Public endpoints resolve them to a single string for the
+// requested locale; admin endpoints return both languages for editing.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ─────────────────────────────── Identity & access ───────────────────────────────
+
+model User {
+  id               Int            @id @default(autoincrement())
+  name             String         @db.VarChar(120)
+  email            String         @unique @db.VarChar(191)
+  passwordHash     String         @db.VarChar(255)
+  roleId           Int
+  role             Role           @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  isActive         Boolean        @default(true)
+  failedLoginCount Int            @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  refreshTokens    RefreshToken[]
+  blogPosts        BlogPost[]
+  uploads          Media[]
+
+  @@index([roleId])
+  @@index([createdAt, id])
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique @db.VarChar(80)
+  description String?          @db.VarChar(255)
+  /// System roles (Super Admin) cannot be deleted or have their permissions reduced.
+  isSystem    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  users       User[]
+  permissions RolePermission[]
+
+  @@index([createdAt, id])
+}
+
+/// A single permission grant: `module` × `action` (see src/common/permissions).
+model RolePermission {
+  id     Int    @id @default(autoincrement())
+  roleId Int
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  module String @db.VarChar(40)
+  action String @db.VarChar(20)
+
+  @@unique([roleId, module, action])
+}
+
+/// Opaque refresh tokens (only the SHA-256 hash is stored). Rotated on every use;
+/// re-use of a rotated token revokes the whole family.
+model RefreshToken {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique @db.Char(64)
+  familyId   String    @db.Char(36)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  userAgent  String?   @db.VarChar(255)
+  ip         String?   @db.VarChar(64)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+// ─────────────────────────────── Media ───────────────────────────────
+
+model Media {
+  id           Int      @id @default(autoincrement())
+  filename     String   @unique @db.VarChar(191)
+  originalName String   @db.VarChar(255)
+  mimeType     String   @db.VarChar(100)
+  size         Int
+  width        Int?
+  height       Int?
+  /// Localised alt text `{ en, my }`.
+  alt          Json?
+  createdById  Int?
+  createdBy    User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  siteLogos        SiteSettings[] @relation("SiteLogo")
+  siteFooterLogos  SiteSettings[] @relation("SiteFooterLogo")
+  siteFavicons     SiteSettings[] @relation("SiteFavicon")
+  siteOgImages     SiteSettings[] @relation("SiteOgImage")
+  pageOgImages     Page[]
+  sectionImages    PageSection[]
+  serviceImages    Service[]
+  projectCovers    Project[]
+  clientLogos      Client[]
+  teamPhotos       TeamMember[]
+  testimonialAvatars Testimonial[]
+  blogCovers       BlogPost[]
+
+  @@index([createdAt, id])
+}
+
+// ─────────────────────────────── Site-wide settings ───────────────────────────────
+
+/// Singleton row (id = 1).
+model SiteSettings {
+  id                 Int      @id @default(1)
+  siteName           Json     // { en, my }  e.g. "Apex Digital"
+  legalName          String   @db.VarChar(160) // "Apex Digital Solution"
+  tagline            Json     // short brand line used in titles / footer
+  logoId             Int?
+  logo               Media?   @relation("SiteLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  footerLogoId       Int?
+  footerLogo         Media?   @relation("SiteFooterLogo", fields: [footerLogoId], references: [id], onDelete: SetNull)
+  faviconId          Int?
+  favicon            Media?   @relation("SiteFavicon", fields: [faviconId], references: [id], onDelete: SetNull)
+  /// Brand colour override (hex). Falls back to the design-system primary.
+  primaryColor       String   @default("#0066CC") @db.VarChar(9)
+  defaultSeoTitle    Json
+  defaultSeoDescription Json
+  seoKeywords        Json?    // { en, my } comma separated
+  ogImageId          Int?
+  ogImage            Media?   @relation("SiteOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  footerText         Json
+  copyrightText      Json
+  googleSiteVerification String? @db.VarChar(120)
+  updatedAt          DateTime @updatedAt
+}
+
+/// Singleton row (id = 1).
+model ContactInfo {
+  id              Int      @id @default(1)
+  phones          Json     // string[]
+  email           String   @db.VarChar(191)
+  address         Json     // { en, my }
+  businessHours   Json     // { en, my }
+  telegramUrl     String?  @db.VarChar(255)
+  viberNumber     String?  @db.VarChar(40)
+  messengerUrl    String?  @db.VarChar(255) // "Start Project" target
+  facebookUrl     String?  @db.VarChar(255)
+  linkedinUrl     String?  @db.VarChar(255)
+  instagramUrl    String?  @db.VarChar(255)
+  youtubeUrl      String?  @db.VarChar(255)
+  tiktokUrl       String?  @db.VarChar(255)
+  mapEmbedUrl     String?  @db.VarChar(1000)
+  latitude        Decimal? @db.Decimal(10, 7)
+  longitude       Decimal? @db.Decimal(10, 7)
+  updatedAt       DateTime @updatedAt
+}
+
+// ─────────────────────────────── Pages & sections ───────────────────────────────
+
+/// One row per marketing page (home, about, approach, services, projects, blog, contact).
+model Page {
+  id             Int           @id @default(autoincrement())
+  key            String        @unique @db.VarChar(40)
+  /// Navigation label `{ en, my }`.
+  navLabel       Json
+  seoTitle       Json
+  seoDescription Json
+  ogImageId      Int?
+  ogImage        Media?        @relation(fields: [ogImageId], references: [id], onDelete: SetNull)
+  showInNav      Boolean       @default(true)
+  sortOrder      Int           @default(0)
+  updatedAt      DateTime      @updatedAt
+  sections       PageSection[]
+}
+
+/// A content block on a page, addressed by `(pageId, key)` e.g. home/hero, about/story.
+model PageSection {
+  id        Int      @id @default(autoincrement())
+  pageId    Int
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  key       String   @db.VarChar(40)
+  /// Human readable name for the admin UI.
+  name      String   @db.VarChar(80)
+  eyebrow   Json?
+  title     Json?
+  subtitle  Json?
+  body      Json?
+  ctaLabel  Json?
+  ctaUrl    String?  @db.VarChar(255)
+  secondaryCtaLabel Json?
+  secondaryCtaUrl   String? @db.VarChar(255)
+  /// Free list of `{ title: {en,my}, description: {en,my}, icon?: string }`.
+  items     Json?
+  imageId   Int?
+  image     Media?   @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([pageId, key])
+}
+
+// ─────────────────────────────── Collections ───────────────────────────────
+
+model Service {
+  id             Int       @id @default(autoincrement())
+  slug           String    @unique @db.VarChar(120)
+  title          Json
+  summary        Json
+  description    Json      // markdown { en, my }
+  /// lucide icon name used by the website, e.g. "code", "smartphone".
+  icon           String?   @db.VarChar(60)
+  imageId        Int?
+  image          Media?    @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  /// Feature bullets: `{ en, my }[]`.
+  features       Json?
+  seoTitle       Json?
+  seoDescription Json?
+  isFeatured     Boolean   @default(true)
+  isPublished    Boolean   @default(true)
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  projects       Project[]
+
+  @@index([isPublished, sortOrder])
+  @@index([createdAt, id])
+}
+
+model ApproachStep {
+  id           Int      @id @default(autoincrement())
+  title        Json
+  description  Json
+  /// Deliverables `{ en, my }[]`.
+  deliverables Json?
+  icon         String?  @db.VarChar(60)
+  isPublished  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([createdAt, id])
+}
+
+model Client {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(160)
+  logoId      Int?
+  logo        Media?    @relation(fields: [logoId], references: [id], onDelete: SetNull)
+  websiteUrl  String?   @db.VarChar(255)
+  industry    Json?
+  isPublished Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  projects    Project[]
+
+  @@index([isPublished, sortOrder])
+  @@index([createdAt, id])
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique @db.VarChar(120)
+  title       Json
+  summary     Json
+  /// Problem / result highlights `{ en, my }[]`.
+  highlights  Json?
+  /// Technologies used: string[].
+  techStack   Json?
+  coverId     Int?
+  cover       Media?   @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  serviceId   Int?
+  service     Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  clientId    Int?
+  client      Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  liveUrl     String?  @db.VarChar(255)
+  year        Int?
+  isFeatured  Boolean  @default(false)
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([serviceId])
+  @@index([clientId])
+  @@index([createdAt, id])
+}
+
+model TeamMember {
+  id          Int      @id @default(autoincrement())
+  name        Json
+  position    Json
+  bio         Json?
+  photoId     Int?
+  photo       Media?   @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  linkedinUrl String?  @db.VarChar(255)
+  email       String?  @db.VarChar(191)
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([createdAt, id])
+}
+
+model Testimonial {
+  id          Int      @id @default(autoincrement())
+  quote       Json
+  authorName  String   @db.VarChar(120)
+  authorRole  Json
+  company     String?  @db.VarChar(160)
+  avatarId    Int?
+  avatar      Media?   @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+  rating      Int      @default(5)
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([createdAt, id])
+}
+
+model Stat {
+  id          Int      @id @default(autoincrement())
+  value       Int
+  prefix      String?  @db.VarChar(8)
+  suffix      String?  @db.VarChar(8)
+  label       Json
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([createdAt, id])
+}
+
+model Faq {
+  id          Int      @id @default(autoincrement())
+  question    Json
+  answer      Json
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([createdAt, id])
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model BlogPost {
+  id             Int        @id @default(autoincrement())
+  slug           String     @unique @db.VarChar(160)
+  title          Json
+  excerpt        Json
+  content        Json       // markdown { en, my }
+  coverId        Int?
+  cover          Media?     @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  authorId       Int?
+  author         User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  tags           Json?      // string[]
+  status         PostStatus @default(DRAFT)
+  publishedAt    DateTime?
+  seoTitle       Json?
+  seoDescription Json?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([createdAt, id])
+}
+
+// ─────────────────────────────── Inquiries ───────────────────────────────
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model ContactMessage {
+  id        Int           @id @default(autoincrement())
+  name      String        @db.VarChar(120)
+  email     String        @db.VarChar(191)
+  phone     String?       @db.VarChar(40)
+  company   String?       @db.VarChar(160)
+  service   String?       @db.VarChar(120)
+  budget    String?       @db.VarChar(60)
+  message   String        @db.Text
+  locale    String        @default("en") @db.VarChar(5)
+  ip        String?       @db.VarChar(64)
+  userAgent String?       @db.VarChar(255)
+  status    MessageStatus @default(NEW)
+  readAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([status])
+  @@index([createdAt, id])
+}

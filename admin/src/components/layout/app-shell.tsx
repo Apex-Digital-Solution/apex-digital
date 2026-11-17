@@ -31,7 +31,7 @@ import { apiData, WEBSITE_URL } from "@/lib/api"
 import { initials, modKey } from "@/lib/format"
 import { NAV, SINGULAR } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
-import { BrandLogo, BrandMark } from "./brand-logo"
+import { BrandLogo } from "./brand-logo"
 import { CommandPalette } from "./command-palette"
 
 const COLLAPSE_KEY = "apex-admin:sidebar-collapsed"
@@ -300,30 +300,29 @@ export function AppShell() {
           collapsed ? "w-[76px]" : "w-[270px]",
         )}
       >
-        <div className={cn("flex h-16 shrink-0 items-center justify-between px-6", collapsed && "justify-center px-0")}>
-          {collapsed ? (
-            <Link to="/" aria-label="Dashboard">
-              <BrandMark className="size-8" />
-            </Link>
-          ) : (
-            <Link to="/" aria-label="Dashboard">
+        <div className={cn("flex h-16 shrink-0 items-center justify-between gap-2 pr-3 pl-6", collapsed && "justify-center px-0")}>
+          {!collapsed && (
+            <Link to="/" aria-label="Dashboard" className="min-w-0">
               <BrandLogo />
             </Link>
           )}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setCollapsed((c) => !c)}
+                className="shrink-0 text-on-surface-variant"
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                aria-expanded={!collapsed}
+              >
+                {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">{collapsed ? "Expand sidebar" : "Collapse sidebar"}</TooltipContent>
+          </Tooltip>
         </div>
         <SidebarBody collapsed={collapsed} onSearch={() => setPaletteOpen(true)} />
-        <div className={cn("border-t border-sidebar-border p-3", collapsed && "flex justify-center")}>
-          <Button
-            variant="ghost"
-            size={collapsed ? "icon" : "sm"}
-            onClick={() => setCollapsed((c) => !c)}
-            className="text-on-surface-variant"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-            {!collapsed && "Collapse"}
-          </Button>
-        </div>
       </aside>
 
       {/* Mobile drawer */}

@@ -2,6 +2,7 @@ import { ExternalLink, LogOut, Plus } from "lucide-react"
 import { useNavigate } from "react-router"
 import { useAuth } from "@/auth/auth-context"
 import {
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -29,6 +30,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Search admin" description="Jump to a screen or action">
+      {/* cmdk needs a <Command> root around the input and list for search to work. */}
+      <Command loop className="rounded-none!">
       <CommandInput placeholder="Search screens and actions…" />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
@@ -77,6 +80,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           </CommandItem>
         </CommandGroup>
       </CommandList>
+      </Command>
     </CommandDialog>
   )
 }

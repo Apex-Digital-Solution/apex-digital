@@ -37,9 +37,8 @@ export function FilterGrid({
   return (
     <div>
       {filters.length > 1 && (
-        // Phones: one swipeable row (scrollbar hidden). Larger screens: pills wrap onto new lines.
-        <div className="-mx-5 mb-10 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max gap-2 sm:w-auto sm:flex-wrap" role="toolbar">
+        <div className="mb-8 sm:mb-10">
+          <div className="flex flex-wrap gap-2" role="toolbar">
             {pills.map((p) => (
               <button
                 key={p.key ?? "all"}
@@ -47,7 +46,7 @@ export function FilterGrid({
                 aria-pressed={active === p.key}
                 onClick={() => setActive(p.key)}
                 className={cn(
-                  "relative h-10 cursor-pointer rounded-full border px-4 text-[14px] font-semibold whitespace-nowrap transition-colors",
+                  "relative min-h-10 max-w-full cursor-pointer rounded-full border px-3 py-2 text-[14px] font-semibold wrap-anywhere transition-colors sm:px-4",
                   active === p.key
                     ? "border-transparent text-white"
                     : "border-hairline bg-surface text-ink-variant hover:border-outline hover:text-ink",

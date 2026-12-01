@@ -58,10 +58,25 @@ export function SiteHeader({
   }, [])
 
   useEffect(() => {
-    document.documentElement.style.overflow = open ? "hidden" : ""
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && (setOpen(false), setServicesOpen(false))
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const desktop = window.matchMedia("(min-width: 64rem)")
+    const root = document.documentElement
+    const previousOverflow = root.style.overflow
+    const onResize = () => {
+      if (desktop.matches) setOpen(false)
+    }
+    root.style.overflow = "hidden"
+    desktop.addEventListener("change", onResize)
+    return () => {
+      root.style.overflow = previousOverflow
+      desktop.removeEventListener("change", onResize)
+    }
   }, [open])
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
@@ -175,7 +190,7 @@ export function SiteHeader({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 top-[72px] z-40 overflow-y-auto bg-surface lg:hidden"
+            className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain bg-surface lg:hidden"
           >
             <nav aria-label="Mobile" className="flex min-h-full flex-col px-5 pt-6 pb-10 sm:px-8">
               <ul className="flex flex-col">
